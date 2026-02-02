@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CHECKLIST – FISCALIZAÇÃO INSTALAÇÃO FIBRA ÓPTICA</title>
+
+  <!-- Bibliotecas CDN para exportar XLS/XLSX e PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{--bg:#f6f8fa;--card:#fff;--accent:#0b74da;--muted:#666}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;color:#222;background:var(--bg);margin:0;padding:24px}
+    .container{max-width:980px;margin:0 auto;}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    h1{font-size:18px;margin:0}
+    form{background:var(--card);padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(10,10,10,0.04)}
+    .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .field{flex:1 1 240px;min-width:220px}
+    label{display:block;font-weight:600;margin-bottom:6px}
+    .options{display:flex;gap:10px;flex-wrap:wrap}
+    .options label{font-weight:400}
+    input[type="text"],input[type="number"],select,textarea{width:100%;padding:8px;border:1px solid #d8dbe0;border-radius:6px;font-size:14px;box-sizing:border-box}
+    textarea{min-height:80px;resize:vertical}
+    .section-title{margin-top:18px;margin-bottom:8px;font-weight:700;color:var(--accent)}
+    footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+    button{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:6px;cursor:pointer}
+    button.secondary{background:#eee;color:#222}
+    .small{font-size:13px;color:var(--muted)}
+    .photos-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .photos-preview img{width:100px;height:70px;object-fit:cover;border-radius:6px;border:1px solid #ddd}
+    .meter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    .import-area{display:flex;gap:8px;align-items:flex-end}
+    @media(print){
+      body{background:#fff}
+      header,footer button{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="exportContainer">
+    <header>
+      <h1>CHECKLIST – FISCALIZAÇÃO INSTALAÇÃO FIBRA ÓPTICA</h1>
+      <div class="small">Preencha e exporte/imprima o relatório</div>
+    </header>
+
+    <form id="checklist" onsubmit="return false;">
+      <!-- Identificação -->
+      <div class="row">
+        <div class="field">
+          <label for="fiscal">Fiscal / Supervisor</label>
+          <input id="fiscal" name="fiscal" type="text" placeholder="Nome do fiscal / supervisor" />
+        </div>
+        <div class="field">
+          <label for="tecnico">Técnico</label>
+          <input id="tecnico" name="tecnico" type="text" placeholder="Nome do técnico" />
+        </div>
+        <div class="field">
+          <label for="data">Data</label>
+          <input id="data" name="data" type="date" />
+        </div>
+      </div>
+
+      <!-- Itens (resumidos, mantidos os mesmos nomes dos inputs) -->
+      <div class="section-title">Itens</div>
+
+      <div class="row">
+        <div class="field">
+          <label>1) Acomodação da fibra na CTOP</label>
+          <div class="options">
+            <label><input type="radio" name="item1" value="Correta"> Correta</label>
+            <label><input type="radio" name="item1" value="Incorreta"> Incorreta</label>
+            <label><input type="radio" name="item1" value="Nao se aplica"> Não se aplica</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>2) Identificação do DROP</label>
+          <div class="options">
+            <label><input type="radio" name="item2" value="Identificado"> Identificado</label>
+            <label><input type="radio" name="item2" value="Nao identificado"> Não identificado</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>3) CTOP designada conforme ordem</label>
+          <div class="options">
+            <label><input type="radio" name="item3" value="Sim"> Sim</label>
+            <label><input type="radio" name="item3" value="Nao"> Não</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>4) Identificação da CTOP</label>
+          <div class="options">
+            <label><input type="radio" name="item4" value="Correta"> Correta</label>
+            <label><input type="radio" name="item4" value="Incorreta"> Incorreta</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>5) Acomodação interna da CTOP</label>
+          <div class="options">
+            <label><input type="radio" name="item5" value="Organizada"> Organizada</label>
+            <label><input type="radio" name="item5" value="Desorganizada"> Desorganizada</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>6) Trajeto do DROP</label>
+          <div class="options">
+            <label><input type="radio" name="item6" value="Adequado"> Adequado</label>
+            <label><input type="radio" name="item6" value="Inadequado"> Inadequado</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>7) Acomodação em fachada (PTR / Roldana)</label>
+          <div class="options">
+            <label><input type="radio" name="item7" value="Correta"> Correta</label>
+            <label><input type="radio" name="item7" value="Incorreta"> Incorreta</label>
+            <label><input type="radio" name="item7" value="Nao se aplica"> Não se aplica</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>8) Acomodação interna no cliente</label>
+          <div class="options">
+            <label><input type="radio" name="item8" value="Correta"> Correta</label>
+            <label><input type="radio" name="item8" value="Incorreta"> Incorreta</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>9) Instalação do PTO</label>
+          <div class="options">
+            <label><input type="radio" name="item9" value="Instalado corretamente"> Instalado corretamente</label>
+            <label><input type="radio" name="item9" value="Nao instalado"> Não instalado</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>10) Teste de conexão Wi-Fi</label>
+          <div class="options">
+            <label><input type="radio" name="item10" value="Realizado com sucesso"> Realizado com sucesso</label>
+            <label><input type="radio" name="item10" value="Nao realizado"> Não realizado</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>11) Parâmetros da fibra</label>
+          <div class="options">
+            <label><input type="radio" name="item11" value="Dentro do padrão"> Dentro do padrão</label>
+            <label><input type="radio" name="item11" value="Fora do padrão"> Fora do padrão</label>
+          </div>
+          <label class="small" style="margin-top:6px">Potência medida (dBm) — campo estruturado abaixo</label>
+        </div>
+
+        <div class="field">
+          <label>12) Finalização do técnico junto ao cliente</label>
+          <div class="options" style="flex-direction:column">
+            <label><input type="checkbox" name="item12_orientado" value="Cliente orientado"> Cliente orientado</label>
+            <label><input type="checkbox" name="item12_demo" value="Equipamentos demonstrados"> Equipamentos demonstrados</label>
+            <label><input type="checkbox" name="item12_duvidas" value="Duvidas esclarecidas"> Dúvidas esclarecidas</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dados do medidor / potência -->
+      <div class="section-title">Dados do Medidor / Potência</div>
+
+      <div class="row">
+        <div class="field" style="flex:1 1 100%;">
+          <label for="meterRaw">Dados do medidor (cole aqui o texto e clique em "Importar")</label>
+          <div class="import-area">
+            <textarea id="meterRaw" placeholder="Exemplo:
+Sinal Rx: -26.384
+Temperatura: 35.262
+Voltagem: 3.24
+Sinal Tx: -27.6
+Versão: V9.0.12
+Causa da última queda: not-yet-detected
+Status potência: Irregular" style="min-height:120px;"></textarea>
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+              <button id="importMeter" type="button">Importar</button>
+              <button id="clearMeter" type="button" class="secondary">Limpar</button>
+            </div>
+          </div>
+          <div class="small" style="margin-top:6px">O parser tenta extrair "chave: valor" por linha; aceita vírgula/ ponto decimal.</div>
+        </div>
+      </div>
+
+      <div class="row meter-grid">
+        <div class="field">
+          <label for="sinalRx">Sinal Rx (dBm)</label>
+          <input id="sinalRx" name="sinalRx" type="number" step="0.001" placeholder="-26.384" />
+        </div>
+        <div class="field">
+          <label for="temperatura">Temperatura (°C)</label>
+          <input id="temperatura" name="temperatura" type="number" step="0.001" placeholder="35.262" />
+        </div>
+        <div class="field">
+          <label for="voltagem">Voltagem (V)</label>
+          <input id="voltagem" name="voltagem" type="number" step="0.001" placeholder="3.24" />
+        </div>
+        <div class="field">
+          <label for="sinalTx">Sinal Tx (dBm)</label>
+          <input id="sinalTx" name="sinalTx" type="number" step="0.1" placeholder="-27.6" />
+        </div>
+        <div class="field">
+          <label for="versao">Versão</label>
+          <input id="versao" name="versao" type="text" placeholder="V9.0.12" />
+        </div>
+        <div class="field">
+          <label for="causaQueda">Causa da última queda</label>
+          <input id="causaQueda" name="causaQueda" type="text" placeholder="not-yet-detected" />
+        </div>
+        <div class="field">
+          <label for="statusPotencia">Status potência</label>
+          <input id="statusPotencia" name="statusPotencia" type="text" placeholder="Irregular" />
+        </div>
+      </div>
+
+      <div class="section-title">Itens Complementares (13 a 16)</div>
+
+      <div class="row">
+        <div class="field">
+          <label>13) Organização geral da instalação</label>
+          <div class="options">
+            <label><input type="radio" name="item13" value="Satisfatoria"> Satisfatória</label>
+            <label><input type="radio" name="item13" value="Insatisfatoria"> Insatisfatória</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>14) Uso correto de EPIs pelo técnico</label>
+          <div class="options">
+            <label><input type="radio" name="item14" value="Sim"> Sim</label>
+            <label><input type="radio" name="item14" value="Nao"> Não</label>
+            <label><input type="radio" name="item14" value="Nao se aplica"> Não se aplica</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>15) Registro fotográfico da instalação</label>
+          <div class="options">
+            <label><input type="radio" name="item15" value="Completo"> Completo</label>
+            <label><input type="radio" name="item15" value="Incompleto"> Incompleto</label>
+            <label><input type="radio" name="item15" value="Nao enviado"> Não enviado</label>
+          </div>
+          <label class="small" style="margin-top:6px">Fotos (até 6)</label>
+          <input id="photos" type="file" accept="image/*" multiple />
+          <div class="photos-preview" id="photosPreview"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div style="flex:1">
+          <label>16) Observações do fiscal / supervisor</label>
+          <textarea id="observacoes" name="observacoes" placeholder="Observações, irregularidades, ações recomendadas..."></textarea>
+        </div>
+      </div>
+
+      <footer>
+        <button id="downloadJSONBtn" type="button">Salvar (Baixar JSON)</button>
+
+        <!-- Novos botões de export -->
+        <button id="downloadXLSXBtn" type="button">Baixar XLSX</button>
+        <button id="downloadXLSBtn" type="button" class="secondary">Baixar XLS (legacy)</button>
+        <button id="downloadPDFBtn" type="button" class="secondary">Baixar PDF</button>
+
+        <button id="printBtn" type="button" class="secondary">Imprimir</button>
+        <button id="clearBtn" type="button" class="secondary">Limpar</button>
+      </footer>
+    </form>
+  </div>
+
+  <script>
+    // Elementos
+    const photosInput = document.getElementById('photos');
+    const photosPreview = document.getElementById('photosPreview');
+    const form = document.getElementById('checklist');
+    const downloadJSONBtn = document.getElementById('downloadJSONBtn');
+    const downloadXLSXBtn = document.getElementById('downloadXLSXBtn');
+    const downloadXLSBtn = document.getElementById('downloadXLSBtn');
+    const downloadPDFBtn = document.getElementById('downloadPDFBtn');
+    const printBtn = document.getElementById('printBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const importBtn = document.getElementById('importMeter');
+    const clearMeterBtn = document.getElementById('clearMeter');
+    const meterRaw = document.getElementById('meterRaw');
+    const exportContainer = document.getElementById('exportContainer');
+
+    // Preview das fotos
+    photosInput.addEventListener('change', () => {
+      photosPreview.innerHTML = '';
+      Array.from(photosInput.files).slice(0,6).forEach(file => {
+        const img = document.createElement('img');
+        img.alt = file.name;
+        const reader = new FileReader();
+        reader.onload = e => img.src = e.target.result;
+        reader.readAsDataURL(file);
+        photosPreview.appendChild(img);
+      });
+    });
+
+    // Parser simples "Chave: valor" por linha
+    function parseMeterData(text) {
+      const map = {};
+      if (!text) return map;
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      lines.forEach(line => {
+        const sepIndex = line.indexOf(':');
+        if (sepIndex === -1) return;
+        const key = line.slice(0, sepIndex).trim().toLowerCase();
+        let value = line.slice(sepIndex+1).trim();
+        value = value.replace(',', '.');
+        if (/sinal\s*rx|rx/i.test(key)) {
+          map.sinalRx = parseFloat(value) || value;
+        } else if (/sinal\s*tx|tx/i.test(key)) {
+          map.sinalTx = parseFloat(value) || value;
+        } else if (/temperatur|temp/i.test(key)) {
+          map.temperatura = parseFloat(value) || value;
+        } else if (/voltagem|tensao|voltag/i.test(key)) {
+          map.voltagem = parseFloat(value) || value;
+        } else if (/vers(ã|a)o|version/i.test(key)) {
+          map.versao = value;
+        } else if (/causa.*queda|ultima.*queda|última.*queda/i.test(key)) {
+          map.causaQueda = value;
+        } else if (/status.*poten|status/i.test(key)) {
+          map.statusPotencia = value;
+        } else {
+          map[key] = value;
+        }
+      });
+      return map;
+    }
+
+    function fillMeterFields(data) {
+      if (!data) return;
+      if (data.sinalRx !== undefined) document.getElementById('sinalRx').value = data.sinalRx;
+      if (data.sinalTx !== undefined) document.getElementById('sinalTx').value = data.sinalTx;
+      if (data.temperatura !== undefined) document.getElementById('temperatura').value = data.temperatura;
+      if (data.voltagem !== undefined) document.getElementById('voltagem').value = data.voltagem;
+      if (data.versao !== undefined) document.getElementById('versao').value = data.versao;
+      if (data.causaQueda !== undefined) document.getElementById('causaQueda').value = data.causaQueda;
+      if (data.statusPotencia !== undefined) document.getElementById('statusPotencia').value = data.statusPotencia;
+    }
+
+    importBtn.addEventListener('click', () => {
+      try {
+        const parsed = parseMeterData(meterRaw.value);
+        fillMeterFields(parsed);
+        alert('Dados importados com sucesso.');
+      } catch (err) {
+        console.error('Erro ao importar dados do medidor:', err);
+        alert('Erro ao importar. Veja o console para mais detalhes.');
+      }
+    });
+
+    clearMeterBtn.addEventListener('click', () => {
+      meterRaw.value = '';
+      ['sinalRx','sinalTx','temperatura','voltagem','versao','causaQueda','statusPotencia'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    });
+
+    // Funções utilitárias para coleta
+    function getRadioValue(name) {
+      const el = form.querySelector('input[name="'+name+'"]:checked');
+      return el ? el.value : '';
+    }
+    function parseFloatSafe(v){
+      if (v === null || v === undefined || v === '') return '';
+      const norm = String(v).replace(',', '.');
+      const n = parseFloat(norm);
+      return isNaN(n) ? v : n;
+    }
+
+    function collectFormData() {
+      const data = {
+        fiscal: form.fiscal.value || '',
+        tecnico: form.tecnico.value || '',
+        data: form.data.value || '',
+        itens: {}
+      };
+
+      for (let i=1;i<=16;i++){
+        if (i === 12) {
+          data.itens['12'] = {
+            cliente_orientado: !!form.querySelector('input[name="item12_orientado"]') && form.querySelector('input[name="item12_orientado"]').checked,
+            equipamentos_demonstrados: !!form.querySelector('input[name="item12_demo"]') && form.querySelector('input[name="item12_demo"]').checked,
+            duvidas_esclarecidas: !!form.querySelector('input[name="item12_duvidas"]') && form.querySelector('input[name="item12_duvidas"]').checked
+          };
+          continue;
+        }
+        if (i === 11) {
+          data.itens['11'] = { resposta: getRadioValue('item11') };
+          continue;
+        }
+        data.itens[String(i)] = getRadioValue('item'+i);
+      }
+
+      data.observacoes = form.observacoes.value || '';
+
+      data.medidor = {
+        sinalRx: parseFloatSafe(document.getElementById('sinalRx').value),
+        sinalTx: parseFloatSafe(document.getElementById('sinalTx').value),
+        temperatura: parseFloatSafe(document.getElementById('temperatura').value),
+        voltagem: parseFloatSafe(document.getElementById('voltagem').value),
+        versao: document.getElementById('versao').value || '',
+        causaQueda: document.getElementById('causaQueda').value || '',
+        statusPotencia: document.getElementById('statusPotencia').value || ''
+      };
+
+      return data;
+    }
+
+    // Ler imagens e retornar array de dataURLs (max 6)
+    function readImagesAsDataURLs(files) {
+      const list = Array.from(files).slice(0,6);
+      return Promise.all(list.map(f => new Promise(res => {
+        const r = new FileReader();
+        r.onload = e => res({name: f.name, type: f.type, dataUrl: e.target.result});
+        r.onerror = () => res({name: f.name, type: f.type, dataUrl: null});
+        r.readAsDataURL(f);
+      })));
+    }
+
+    // Download JSON
+    async function downloadJSON(){
+      try {
+        const payload = collectFormData();
+        const files = photosInput.files;
+        payload.fotos = (files && files.length) ? await readImagesAsDataURLs(files) : [];
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const date = payload.data || new Date().toISOString().slice(0,10);
+        a.href = url;
+        a.download = `checklist_fiscalizacao_fibra_${date}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      } catch (err) {
+        console.error(err);
+        alert('Erro ao gerar JSON. Veja o console.');
+      }
+    }
+
+    // Exportar para XLSX / XLS (usa SheetJS)
+    async function exportToExcel(bookType = 'xlsx') {
+      try {
+        const payload = collectFormData();
+        const files = photosInput.files;
+        payload.fotos = (files && files.length) ? Array.from(files).slice(0,6).map(f => f.name) : [];
+
+        // Montar array de linhas (AOA)
+        const rows = [];
+        rows.push(['Campo','Valor']);
+        rows.push(['Fiscal', payload.fiscal]);
+        rows.push(['Técnico', payload.tecnico]);
+        rows.push(['Data', payload.data]);
+
+        rows.push([]);
+        rows.push(['Itens','Resposta']);
+        for (let i=1;i<=16;i++){
+          if (i === 12) {
+            rows.push([`12 - Finalização: Cliente orientado`, payload.itens['12'].cliente_orientado ? 'Sim' : 'Não']);
+            rows.push([`12 - Finalização: Equipamentos demonstrados`, payload.itens['12'].equipamentos_demonstrados ? 'Sim' : 'Não']);
+            rows.push([`12 - Finalização: Dúvidas esclarecidas`, payload.itens['12'].duvidas_esclarecidas ? 'Sim' : 'Não']);
+            continue;
+          }
+          rows.push([`Item ${i}`, payload.itens[String(i)]]);
+        }
+
+        rows.push([]);
+        rows.push(['Medidor / Parâmetros','']);
+        rows.push(['Sinal Rx (dBm)', payload.medidor.sinalRx]);
+        rows.push(['Sinal Tx (dBm)', payload.medidor.sinalTx]);
+        rows.push(['Temperatura (°C)', payload.medidor.temperatura]);
+        rows.push(['Voltagem (V)', payload.medidor.voltagem]);
+        rows.push(['Versão', payload.medidor.versao]);
+        rows.push(['Causa última queda', payload.medidor.causaQueda]);
+        rows.push(['Status potência', payload.medidor.statusPotencia]);
+
+        rows.push([]);
+        rows.push(['Fotos (nomes)', payload.fotos.join(', ')]);
+        rows.push([]);
+        rows.push(['Observações', payload.observacoes]);
+
+        // criar worksheet e workbook
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Checklist');
+
+        const date = payload.data || new Date().toISOString().slice(0,10);
+        const filename = `checklist_fiscalizacao_fibra_${date}.${bookType === 'xls' ? 'xls' : 'xlsx'}`;
+
+        // bookType para SheetJS
+        const writeOptions = {bookType: (bookType === 'xls' ? 'biff8' : 'xlsx'), type: 'binary'};
+
+        // writeFile simplifica
+        XLSX.writeFile(wb, filename, {bookType: writeOptions.bookType});
+      } catch (err) {
+        console.error('Erro ao exportar Excel:', err);
+        alert('Erro ao gerar arquivo Excel. Veja o console.');
+      }
+    }
+
+    // Exportar para PDF (captura o container)
+    async function exportToPDF() {
+      try {
+        // remover os botões da visualização antes da captura (clonar e esconder a barra de botões)
+        const clone = exportContainer.cloneNode(true);
+        // esconder a última linha de botões no clone para que não apareçam no PDF
+        const footer = clone.querySelector('footer');
+        if (footer) footer.parentNode.removeChild(footer);
+
+        // criar wrapper temporário invisível para renderizar o clone (evita rolagem/estilos conflitantes)
+        const wrapper = document.createElement('div');
+        wrapper.style.position = 'fixed';
+        wrapper.style.left = '-9999px';
+        wrapper.style.top = '0';
+        wrapper.appendChild(clone);
+        document.body.appendChild(wrapper);
+
+        // usar html2canvas com scale para boa resolução
+        const canvas = await html2canvas(clone, {scale: 2, useCORS: true, logging: false});
+        document.body.removeChild(wrapper);
+
+        const imgData = canvas.toDataURL('image/png');
+
+        // jsPDF
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        // dimensões da imagem em mm (considerando 96dpi base do canvas). Ajuste baseado na largura do canvas.
+        const pxPerMm = canvas.width / (pageWidth * (96/25.4));
+        // calcular altura proporcional em mm
+        const imgWidthMm = pageWidth;
+        const imgHeightMm = (canvas.height * imgWidthMm) / canvas.width;
+
+        if (imgHeightMm <= pageHeight) {
+          pdf.addImage(imgData, 'PNG', 0, 0, imgWidthMm, imgHeightMm);
+        } else {
+          // quebrar em páginas: desenhar fatias do canvas
+          const canvasPageHeightPx = Math.floor(canvas.width * (pageHeight / imgWidthMm)); // px por página
+          let y = 0;
+          while (y < canvas.height) {
+            const fragmentHeight = Math.min(canvasPageHeightPx, canvas.height - y);
+            // crop do canvas para a fatia
+            const pageCanvas = document.createElement('canvas');
+            pageCanvas.width = canvas.width;
+            pageCanvas.height = fragmentHeight;
+            const ctx = pageCanvas.getContext('2d');
+            ctx.drawImage(canvas, 0, y, canvas.width, fragmentHeight, 0, 0, canvas.width, fragmentHeight);
+            const pageData = pageCanvas.toDataURL('image/png');
+            if (y > 0) pdf.addPage();
+            pdf.addImage(pageData, 'PNG', 0, 0, imgWidthMm, (fragmentHeight * imgWidthMm) / canvas.width);
+            y += fragmentHeight;
+          }
+        }
+
+        const date = (document.getElementById('data').value) || new Date().toISOString().slice(0,10);
+        pdf.save(`checklist_fiscalizacao_fibra_${date}.pdf`);
+      } catch (err) {
+        console.error('Erro ao gerar PDF:', err);
+        alert('Erro ao gerar PDF. Veja o console.');
+      }
+    }
+
+    // Event listeners
+    downloadJSONBtn.addEventListener('click', downloadJSON);
+    downloadXLSXBtn.addEventListener('click', () => exportToExcel('xlsx'));
+    downloadXLSBtn.addEventListener('click', () => exportToExcel('xls'));
+    downloadPDFBtn.addEventListener('click', exportToPDF);
+    printBtn.addEventListener('click', () => window.print());
+    clearBtn.addEventListener('click', () => {
+      form.reset();
+      photosPreview.innerHTML = '';
+      meterRaw.value = '';
+    });
+
+    console.log('Checklist pronto — use os botões para salvar em JSON/XLSX/XLS/PDF ou imprimir.');
+  </script>
+</body>
+</html>
